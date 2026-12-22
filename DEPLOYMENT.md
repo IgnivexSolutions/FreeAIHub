@@ -49,7 +49,23 @@ Verify health at `http://localhost:10000/health`.
 
 ---
 
-## 4. Free Hosting Deployment on Render (Docker)
+## 4. Free Hosting Option A: Hugging Face Spaces (Docker SDK — No Credit Card Required)
+
+1. Go to [huggingface.co/new-space](https://huggingface.co/new-space).
+2. Enter a Space name (e.g., `FreeAIHub`), select **Docker** as the Space SDK, and click **Create Space**.
+3. Push this repository (which already includes the Hugging Face `README.md` YAML header and port `7860` `Dockerfile`) to your Space's Git remote:
+   ```bash
+   git remote add hf https://huggingface.co/spaces/<your-hf-username>/FreeAIHub
+   git push hf main
+   ```
+4. In your Space's **Settings → Variables and secrets**:
+   - Add Secret: `Pollinations__ApiKey` = your `sk_...` key from `enter.pollinations.ai`
+   - Add Variable: `Site__BaseUrl` = `https://<your-hf-username>-freeaihub.hf.space`
+5. Hugging Face will build the Docker image and serve FreeAIHub automatically on port `7860`.
+
+---
+
+## 5. Free Hosting Option B: Render (Docker)
 
 1. Push the repository to GitHub (ensure no API keys or `.db` files are committed).
 2. In [Render](https://render.com/), click **New +** → **Web Service**.
