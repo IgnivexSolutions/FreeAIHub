@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: freeaihub
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: AdSense__Enabled
+        value: "false"

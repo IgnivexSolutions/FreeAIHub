@@ -1,0 +1,230 @@
+@model ScriptPageViewModel
+
+<div class="container py-4 py-lg-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="fai-card p-4">
+                <span class="fai-badge-soft">Text Generation</span>
+                <h1 class="h3 fw-bold mt-2">AI Script Writer</h1>
+                <p class="small text-muted-fai">
+                    Generate complete, scene-by-scene scripts with dialogue, visual cues, camera directions, music suggestions, and calls to action.
+                </p>
+
+                <form id="script-form" class="mt-3">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="script-topic" class="form-label small fw-semibold">Script Topic *</label>
+                        <input id="script-topic" type="text" class="form-control" required maxlength="300" placeholder="e.g., How solar panels work for homeowners" />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="script-category" class="form-label small fw-semibold">Video Category</label>
+                            <select id="script-category" class="form-select">
+                                <option>YouTube videos</option>
+                                <option>YouTube Shorts</option>
+                                <option>Educational videos</option>
+                                <option>Children's stories</option>
+                                <option>Documentary scripts</option>
+                                <option>Promotional videos</option>
+                                <option>Product advertisements</option>
+                                <option>Motivational videos</option>
+                                <option>Storytelling</option>
+                                <option>Explainer videos</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="script-language" class="form-label small fw-semibold">Language</label>
+                            <select id="script-language" class="form-select">
+                                <option>English</option>
+                                <option>Urdu</option>
+                                <option>Roman Urdu</option>
+                                <option>Arabic</option>
+                                <option>Hindi</option>
+                                <option>Spanish</option>
+                                <option>French</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="script-duration" class="form-label small fw-semibold">Video Duration</label>
+                            <select id="script-duration" class="form-select">
+                                <option>60 seconds (Short)</option>
+                                <option>3 minutes</option>
+                                <option selected>5 minutes</option>
+                                <option>10 minutes</option>
+                                <option>15 minutes</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="script-tone" class="form-label small fw-semibold">Writing Tone</label>
+                            <select id="script-tone" class="form-select">
+                                <option>Engaging &amp; Clear</option>
+                                <option>Professional &amp; Informative</option>
+                                <option>Storytelling &amp; Emotional</option>
+                                <option>Fast-Paced &amp; Energetic</option>
+                                <option>Friendly &amp; Conversational</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="script-scenes" class="form-label small fw-semibold">Number of Scenes</label>
+                            <input id="script-scenes" type="number" class="form-control" min="1" max="20" value="5" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="script-audience" class="form-label small fw-semibold">Target Audience</label>
+                            <input id="script-audience" type="text" class="form-control" value="General international audience" maxlength="120" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="script-characters" class="form-label small fw-semibold">Character Names (optional)</label>
+                        <input id="script-characters" type="text" class="form-control" placeholder="e.g., Host (Alex), Guest (Sara)" maxlength="200" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="script-model" class="form-label small fw-semibold">AI Model (Live Catalog)</label>
+                        <select id="script-model" class="form-select">
+                            <option value="">Auto-select best free model</option>
+                            @foreach (var m in Model.AvailableModels)
+                            {
+                                <option value="@m.Id">@m.Name (@(m.IsFree ? "Free" : "Paid/BYOP"))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="script-notes" class="form-label small fw-semibold">Additional Instructions</label>
+                        <textarea id="script-notes" class="form-control" rows="2" maxlength="800" placeholder="Optional hook style, key facts to include, or CTA details..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button id="script-generate-btn" type="submit" class="btn btn-fai-primary flex-grow-1 py-2">
+                            <i class="bi bi-stars me-1"></i> Generate Script
+                        </button>
+                        <button id="script-regenerate-btn" type="button" class="btn btn-outline-secondary" disabled>
+                            <i class="bi bi-arrow-clockwise"></i> Regenerate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="fai-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-0">Generated Script</h2>
+                        <span id="script-model-badge" class="small text-muted-fai">Ready to generate</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button id="script-copy-btn" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                        </button>
+                        <button id="script-txt-btn" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            <i class="bi bi-filetype-txt me-1"></i>TXT
+                        </button>
+                        <button id="script-pdf-btn" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div id="script-loading" class="d-none my-3">
+                    <div class="skeleton-box mb-2" style="height: 24px; width: 65%;"></div>
+                    <div class="skeleton-box mb-2" style="height: 16px; width: 100%;"></div>
+                    <div class="skeleton-box mb-2" style="height: 16px; width: 92%;"></div>
+                    <div class="skeleton-box" style="height: 180px; width: 100%;"></div>
+                </div>
+
+                <div id="script-error" class="alert alert-danger small d-none" role="alert"></div>
+
+                <textarea id="script-output" class="form-control script-output-area flex-grow-1" rows="22" placeholder="Your complete 9-part script will appear here. You can edit it directly before copying or downloading..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AdSlot", "tool-below")
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script>
+(function () {
+    const form = document.getElementById('script-form');
+    const genBtn = document.getElementById('script-generate-btn');
+    const regenBtn = document.getElementById('script-regenerate-btn');
+    const copyBtn = document.getElementById('script-copy-btn');
+    const txtBtn = document.getElementById('script-txt-btn');
+    const pdfBtn = document.getElementById('script-pdf-btn');
+    const loading = document.getElementById('script-loading');
+    const errBox = document.getElementById('script-error');
+    const output = document.getElementById('script-output');
+    const modelBadge = document.getElementById('script-model-badge');
+
+    function setActionsEnabled(enabled) {
+        copyBtn.disabled = !enabled;
+        txtBtn.disabled = !enabled;
+        pdfBtn.disabled = !enabled;
+        regenBtn.disabled = !enabled;
+    }
+
+    async function runGenerate() {
+        errBox.classList.add('d-none');
+        loading.classList.remove('d-none');
+        genBtn.disabled = true;
+        regenBtn.disabled = true;
+
+        const payload = {
+            topic: document.getElementById('script-topic').value.trim(),
+            category: document.getElementById('script-category').value,
+            language: document.getElementById('script-language').value,
+            duration: document.getElementById('script-duration').value,
+            tone: document.getElementById('script-tone').value,
+            sceneCount: parseInt(document.getElementById('script-scenes').value, 10) || 5,
+            targetAudience: document.getElementById('script-audience').value.trim(),
+            characterNames: document.getElementById('script-characters').value.trim(),
+            modelId: document.getElementById('script-model').value || null,
+            additionalInstructions: document.getElementById('script-notes').value.trim()
+        };
+
+        try {
+            const res = await fetch('/ai-script-writer/generate', {
+                method: 'POST',
+                headers: window.FreeAIHub.getHeaders(),
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!data.success) {
+                errBox.textContent = data.error || 'Script generation failed.';
+                errBox.classList.remove('d-none');
+                modelBadge.textContent = data.modelUsed ? `Model attempted: ${data.modelUsed}` : 'Generation failed';
+            } else {
+                output.value = data.content;
+                modelBadge.textContent = `Generated using model: ${data.modelUsed}`;
+                setActionsEnabled(true);
+            }
+        } catch {
+            errBox.textContent = 'Network or server error while contacting the script API.';
+            errBox.classList.remove('d-none');
+        } finally {
+            loading.classList.add('d-none');
+            genBtn.disabled = false;
+            if (output.value.trim()) regenBtn.disabled = false;
+        }
+    }
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); runGenerate(); });
+    regenBtn.addEventListener('click', runGenerate);
+    output.addEventListener('input', () => setActionsEnabled(output.value.trim().length > 0));
+    copyBtn.addEventListener('click', () => window.FreeAIHub.copyText(output.value, copyBtn));
+    txtBtn.addEventListener('click', () => window.FreeAIHub.downloadText('freeaihub-script.txt', output.value));
+    pdfBtn.addEventListener('click', () => window.FreeAIHub.downloadPdfFromText('freeaihub-script.pdf', document.getElementById('script-topic').value || 'AI Script', output.value));
+})();
+</script>
+}

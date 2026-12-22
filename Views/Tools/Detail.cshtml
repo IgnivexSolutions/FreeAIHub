@@ -1,0 +1,157 @@
+@model GenericToolViewModel
+
+<div class="container py-4 py-lg-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="fai-card p-4">
+                <span class="fai-badge-soft">@Model.Tool.Category</span>
+                <h1 class="h3 fw-bold mt-2">@Model.Tool.Name</h1>
+                <p class="small text-muted-fai">@Model.Tool.Intro</p>
+
+                <form id="generic-tool-form" class="mt-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="gt-slug" value="@Model.Tool.Slug" />
+
+                    <div class="mb-3">
+                        <label for="gt-primary" class="form-label small fw-semibold">@Model.Tool.PrimaryInputLabel *</label>
+                        <textarea id="gt-primary" class="form-control" rows="4" required maxlength="1500" placeholder="@Model.Tool.PrimaryInputPlaceholder"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gt-secondary" class="form-label small fw-semibold">@Model.Tool.SecondaryInputLabel</label>
+                        <input id="gt-secondary" type="text" class="form-control" maxlength="400" placeholder="@Model.Tool.SecondaryInputPlaceholder" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gt-model" class="form-label small fw-semibold">AI Model</label>
+                        <select id="gt-model" class="form-select">
+                            <option value="">Auto-select best free model</option>
+                            @foreach (var m in Model.AvailableModels)
+                            {
+                                <option value="@m.Id">@m.Name (@(m.IsFree ? "Free" : "Paid/BYOP"))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button id="gt-submit-btn" type="submit" class="btn btn-fai-primary w-100 py-2">
+                        <i class="bi bi-stars me-1"></i> Generate
+                    </button>
+                </form>
+
+                @if (Model.Tool.Tips.Count > 0)
+                {
+                    <div class="mt-4 pt-3 border-top">
+                        <h2 class="h6 fw-bold">Tips for Best Results</h2>
+                        <ul class="small text-muted-fai mb-0 ps-3">
+                            @foreach (var tip in Model.Tool.Tips)
+                            {
+                                <li>@tip</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="fai-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-0">Generated Output</h2>
+                        <span id="gt-model-badge" class="small text-muted-fai">Ready</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button id="gt-copy-btn" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                        </button>
+                        <button id="gt-txt-btn" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            <i class="bi bi-download me-1"></i>TXT
+                        </button>
+                    </div>
+                </div>
+
+                <div id="gt-loading" class="d-none my-3">
+                    <div class="skeleton-box mb-2" style="height: 20px; width: 70%;"></div>
+                    <div class="skeleton-box" style="height: 180px;"></div>
+                </div>
+
+                <div id="gt-error" class="alert alert-danger small d-none" role="alert"></div>
+
+                <textarea id="gt-output" class="form-control script-output-area flex-grow-1" rows="16" placeholder="Your AI-generated result will appear here. You can edit it before copying or downloading..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AdSlot", "tool-below")
+
+    <section class="mt-5">
+        <h2 class="h4 fw-bold mb-3">Related AI Tools</h2>
+        <div class="row g-3">
+            @foreach (var rt in Model.RelatedTools)
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="fai-card fai-card-hover p-3 h-100">
+                        <h3 class="h6 fw-bold"><a href="@rt.Route" class="text-decoration-none">@rt.Name</a></h3>
+                        <p class="small text-muted-fai mb-0">@rt.ShortDescription</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    const form = document.getElementById('generic-tool-form');
+    const submitBtn = document.getElementById('gt-submit-btn');
+    const copyBtn = document.getElementById('gt-copy-btn');
+    const txtBtn = document.getElementById('gt-txt-btn');
+    const loading = document.getElementById('gt-loading');
+    const errBox = document.getElementById('gt-error');
+    const output = document.getElementById('gt-output');
+    const badge = document.getElementById('gt-model-badge');
+    const slug = document.getElementById('gt-slug').value;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errBox.classList.add('d-none');
+        loading.classList.remove('d-none');
+        submitBtn.disabled = true;
+
+        try {
+            const res = await fetch('/ai-tools/generate', {
+                method: 'POST',
+                headers: window.FreeAIHub.getHeaders(),
+                body: JSON.stringify({
+                    toolSlug: slug,
+                    primaryInput: document.getElementById('gt-primary').value.trim(),
+                    secondaryInput: document.getElementById('gt-secondary').value.trim() || null,
+                    modelId: document.getElementById('gt-model').value || null
+                })
+            });
+            const data = await res.json();
+            if (!data.success) {
+                errBox.textContent = data.error || 'Generation failed.';
+                errBox.classList.remove('d-none');
+                badge.textContent = data.modelUsed ? `Model attempted: ${data.modelUsed}` : 'Failed';
+            } else {
+                output.value = data.content;
+                badge.textContent = `Model: ${data.modelUsed}`;
+                copyBtn.disabled = false;
+                txtBtn.disabled = false;
+            }
+        } catch {
+            errBox.textContent = 'Network or server error while calling AI service.';
+            errBox.classList.remove('d-none');
+        } finally {
+            loading.classList.add('d-none');
+            submitBtn.disabled = false;
+        }
+    });
+
+    copyBtn.addEventListener('click', () => window.FreeAIHub.copyText(output.value, copyBtn));
+    txtBtn.addEventListener('click', () => window.FreeAIHub.downloadText(`${slug}.txt`, output.value));
+})();
+</script>
+}

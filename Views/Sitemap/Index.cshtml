@@ -1,0 +1,41 @@
+@model List<BlogPostEntity>
+
+<div class="container py-5">
+    <h1 class="fw-bold mb-4">HTML Sitemap</h1>
+    <div class="row g-4 small">
+        <div class="col-md-4">
+            <h2 class="h6 fw-bold">Core Studio &amp; Pages</h2>
+            <ul class="d-grid gap-2 mt-2">
+                <li><a href="/">Home</a></li>
+                <li><a href="/ai-script-writer">AI Script Writer</a></li>
+                <li><a href="/ai-image-generator">AI Image Generator</a></li>
+                <li><a href="/ai-video-generator">AI Video Generator &amp; Storyboard Maker</a></li>
+                <li><a href="/ai-tools">All AI Tools</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/about">About Us</a></li>
+                <li><a href="/contact">Contact Us</a></li>
+                <li><a href="/privacy-policy">Privacy Policy</a></li>
+                <li><a href="/terms">Terms of Service</a></li>
+                <li><a href="/disclaimer">Disclaimer</a></li>
+            </ul>
+        </div>
+        <div class="col-md-4">
+            <h2 class="h6 fw-bold">Specialized AI Tools</h2>
+            <ul class="d-grid gap-2 mt-2">
+                @foreach (var tool in AIToolCatalog.AdditionalTools)
+                {
+                    <li><a href="@tool.Route">@tool.Name</a></li>
+                }
+            </ul>
+        </div>
+        <div class="col-md-4">
+            <h2 class="h6 fw-bold">Blog Articles</h2>
+            <ul class="d-grid gap-2 mt-2">
+                @foreach (var post in Model)
+                {
+                    <li><a href="/blog/@post.Slug">@post.Title</a></li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

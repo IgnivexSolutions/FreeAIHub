@@ -1,0 +1,208 @@
+@model ImagePageViewModel
+
+<div class="container py-4 py-lg-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="fai-card p-4">
+                <span class="fai-badge-soft">Text-to-Image</span>
+                <h1 class="h3 fw-bold mt-2">AI Image Generator</h1>
+                <p class="small text-muted-fai">
+                    Generate original artwork from text prompts using live Pollinations image models. Output resolution follows provider limits.
+                </p>
+
+                <form id="image-form" class="mt-3">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="img-prompt" class="form-label small fw-semibold">Image Prompt *</label>
+                        <textarea id="img-prompt" class="form-control" rows="3" required maxlength="1000" placeholder="e.g., A cozy modern desk setup with warm lamp light and rain on the window"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="img-negative" class="form-label small fw-semibold">Negative Prompt (optional)</label>
+                        <input id="img-negative" type="text" class="form-control" maxlength="400" placeholder="e.g., blurry, watermark, distorted text" />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="img-style" class="form-label small fw-semibold">Style</label>
+                            <select id="img-style" class="form-select">
+                                <option>Photorealistic</option>
+                                <option>Cinematic</option>
+                                <option>3D animation</option>
+                                <option>Cartoon</option>
+                                <option>Anime</option>
+                                <option>Digital art</option>
+                                <option>Watercolor</option>
+                                <option>Fantasy</option>
+                                <option>Product photography</option>
+                                <option>Illustration</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="img-aspect" class="form-label small fw-semibold">Aspect Ratio</label>
+                            <select id="img-aspect" class="form-select">
+                                <option value="1:1">1:1 (Square)</option>
+                                <option value="16:9">16:9 (Landscape)</option>
+                                <option value="9:16">9:16 (Portrait / Shorts)</option>
+                                <option value="4:3">4:3 (Classic)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="img-res" class="form-label small fw-semibold">Resolution</label>
+                            <select id="img-res" class="form-select">
+                                <option value="512x512">512px Base (Fast)</option>
+                                <option value="768x768">768px Base (Balanced)</option>
+                                <option value="1024x1024" selected>1024px Base (Standard)</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="img-count" class="form-label small fw-semibold">Number of Images</label>
+                            <select id="img-count" class="form-select">
+                                <option value="1" selected>1 Image</option>
+                                <option value="2">2 Images</option>
+                                <option value="3">3 Images</option>
+                                <option value="4">4 Images</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="img-model" class="form-label small fw-semibold">Image Model (Live Catalog)</label>
+                        <select id="img-model" class="form-select">
+                            <option value="">Auto-select best free model</option>
+                            @foreach (var m in Model.AvailableModels)
+                            {
+                                <option value="@m.Id">@m.Name (@(m.IsFree ? "Free" : "Paid/BYOP"))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input id="img-enhance" class="form-check-input" type="checkbox" checked />
+                        <label class="form-check-label small" for="img-enhance">
+                            Enhance prompt with lighting &amp; composition details
+                        </label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button id="img-generate-btn" type="submit" class="btn btn-fai-primary flex-grow-1 py-2">
+                            <i class="bi bi-image me-1"></i> Generate Image
+                        </button>
+                        <button id="img-regenerate-btn" type="button" class="btn btn-outline-secondary" disabled>
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="fai-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Generated Preview</h2>
+                    <span id="img-model-note" class="small text-muted-fai">Waiting for prompt</span>
+                </div>
+
+                <div id="img-loading" class="d-none">
+                    <div class="skeleton-box" style="height: 340px;"></div>
+                </div>
+
+                <div id="img-error" class="alert alert-danger small d-none" role="alert"></div>
+
+                <div id="img-empty" class="text-center py-5 text-muted-fai small">
+                    <i class="bi bi-images fs-1 d-block mb-2"></i>
+                    Enter a prompt and click <strong>Generate Image</strong> to preview and download artwork.
+                </div>
+
+                <div id="img-gallery" class="row g-3"></div>
+                <p id="img-limitations" class="small text-muted-fai mt-3 mb-0"></p>
+            </div>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AdSlot", "tool-below")
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    const form = document.getElementById('image-form');
+    const genBtn = document.getElementById('img-generate-btn');
+    const regenBtn = document.getElementById('img-regenerate-btn');
+    const loading = document.getElementById('img-loading');
+    const errBox = document.getElementById('img-error');
+    const emptyBox = document.getElementById('img-empty');
+    const gallery = document.getElementById('img-gallery');
+    const note = document.getElementById('img-model-note');
+    const limits = document.getElementById('img-limitations');
+
+    async function runImageGen() {
+        errBox.classList.add('d-none');
+        emptyBox.classList.add('d-none');
+        gallery.innerHTML = '';
+        limits.textContent = '';
+        loading.classList.remove('d-none');
+        genBtn.disabled = true;
+        regenBtn.disabled = true;
+
+        const payload = {
+            prompt: document.getElementById('img-prompt').value.trim(),
+            negativePrompt: document.getElementById('img-negative').value.trim() || null,
+            style: document.getElementById('img-style').value,
+            aspectRatio: document.getElementById('img-aspect').value,
+            resolution: document.getElementById('img-res').value,
+            count: parseInt(document.getElementById('img-count').value, 10) || 1,
+            enhancePrompt: document.getElementById('img-enhance').checked,
+            modelId: document.getElementById('img-model').value || null
+        };
+
+        try {
+            const res = await fetch('/ai-image-generator/generate', {
+                method: 'POST',
+                headers: window.FreeAIHub.getHeaders(),
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!data.success) {
+                errBox.textContent = data.error || 'Image generation failed.';
+                errBox.classList.remove('d-none');
+                note.textContent = data.modelUsed ? `Model: ${data.modelUsed}` : 'Generation failed';
+            } else {
+                note.textContent = `Model: ${data.modelUsed}`;
+                limits.textContent = data.limitationsNote || '';
+                regenBtn.disabled = false;
+
+                data.images.forEach((src, idx) => {
+                    const col = document.createElement('div');
+                    col.className = data.images.length === 1 ? 'col-12' : 'col-sm-6';
+                    col.innerHTML = `
+                        <div class="border rounded-3 overflow-hidden bg-body-tertiary">
+                            <img src="${src}" alt="Generated AI image ${idx + 1}" class="img-fluid w-100" />
+                            <div class="p-2 d-flex justify-content-between align-items-center">
+                                <span class="small text-muted-fai">Image ${idx + 1}</span>
+                                <a href="${src}" download="freeaihub-image-${idx + 1}.jpg" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download me-1"></i>Download
+                                </a>
+                            </div>
+                        </div>`;
+                    gallery.appendChild(col);
+                });
+            }
+        } catch {
+            errBox.textContent = 'Network or server error while generating image.';
+            errBox.classList.remove('d-none');
+        } finally {
+            loading.classList.add('d-none');
+            genBtn.disabled = false;
+        }
+    }
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); runImageGen(); });
+    regenBtn.addEventListener('click', runImageGen);
+})();
+</script>
+}

@@ -1,0 +1,132 @@
+:root {
+  --fai-navy: #0f172a;
+  --fai-indigo: #4f46e5;
+  --fai-purple: #7c3aed;
+  --fai-blue: #2563eb;
+  --fai-bg: #f8fafc;
+  --fai-surface: #ffffff;
+  --fai-border: #e2e8f0;
+  --fai-text: #0f172a;
+  --fai-muted: #475569;
+}
+
+[data-bs-theme="dark"] {
+  --fai-bg: #070b14;
+  --fai-surface: #0f172a;
+  --fai-border: #1e293b;
+  --fai-text: #f1f5f9;
+  --fai-muted: #94a3b8;
+}
+
+html {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--fai-bg);
+  color: var(--fai-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.navbar-glass {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--fai-border);
+}
+
+[data-bs-theme="dark"] .navbar-glass {
+  background-color: rgba(7, 11, 20, 0.92);
+}
+
+.brand-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0f172a, #4f46e5, #7c3aed);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-section {
+  background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.08), transparent 45%),
+              radial-gradient(circle at top left, rgba(124, 58, 237, 0.06), transparent 40%),
+              var(--fai-surface);
+  border-bottom: 1px solid var(--fai-border);
+}
+
+.fai-card {
+  background-color: var(--fai-surface);
+  border: 1px solid var(--fai-border);
+  border-radius: 1rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.fai-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(79, 70, 229, 0.55);
+  box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.15);
+}
+
+.btn-fai-primary {
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+}
+
+.btn-fai-primary:hover,
+.btn-fai-primary:focus {
+  background: linear-gradient(135deg, #4338ca, #4f46e5);
+  color: #fff;
+}
+
+.fai-badge-soft {
+  background-color: rgba(79, 70, 229, 0.1);
+  color: #4f46e5;
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+[data-bs-theme="dark"] .fai-badge-soft {
+  background-color: rgba(99, 102, 241, 0.18);
+  color: #a5b4fc;
+}
+
+.fai-footer {
+  background-color: var(--fai-surface);
+  border-top: 1px solid var(--fai-border);
+}
+
+.text-muted-fai {
+  color: var(--fai-muted);
+}
+
+.script-output-area {
+  font-family: 'Inter', sans-serif;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.skeleton-box {
+  background: linear-gradient(90deg, rgba(148,163,184,0.14) 25%, rgba(148,163,184,0.26) 50%, rgba(148,163,184,0.14) 75%);
+  background-size: 200% 100%;
+  animation: fai-shimmer 1.4s infinite;
+  border-radius: 0.75rem;
+}
+
+@keyframes fai-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

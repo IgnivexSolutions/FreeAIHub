@@ -1,0 +1,80 @@
+@model AllToolsViewModel
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h1 class="fw-bold">All AI Tools</h1>
+        <p class="text-muted-fai small">
+            Explore FreeAIHub's full collection of AI-powered script, image, video, career, social media, and writing tools.
+        </p>
+    </div>
+
+    <form method="get" action="/ai-tools" class="fai-card p-3 mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Search AI tools (e.g., YouTube, Resume, Story, Email)..." />
+            </div>
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="YouTube &amp; Video" selected="@(Model.Category == "YouTube & Video")">YouTube &amp; Video</option>
+                    <option value="Social Media" selected="@(Model.Category == "Social Media")">Social Media</option>
+                    <option value="Writing &amp; Productivity" selected="@(Model.Category == "Writing & Productivity")">Writing &amp; Productivity</option>
+                    <option value="Career &amp; Writing" selected="@(Model.Category == "Career & Writing")">Career &amp; Writing</option>
+                    <option value="Creative Writing" selected="@(Model.Category == "Creative Writing")">Creative Writing</option>
+                    <option value="Prompt Engineering" selected="@(Model.Category == "Prompt Engineering")">Prompt Engineering</option>
+                    <option value="Writing &amp; SEO" selected="@(Model.Category == "Writing & SEO")">Writing &amp; SEO</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-fai-primary">Filter</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Core Studio -->
+    <h2 class="h5 fw-bold mb-3">Core AI Studio</h2>
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="fai-card fai-card-hover p-4 h-100">
+                <h3 class="h5 fw-bold">AI Script Writer</h3>
+                <p class="small text-muted-fai">Scene-by-scene scripts in English, Urdu, Roman Urdu, Arabic, and Hindi.</p>
+                <a href="/ai-script-writer" class="small fw-semibold text-decoration-none">Open Script Writer &rarr;</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fai-card fai-card-hover p-4 h-100">
+                <h3 class="h5 fw-bold">AI Image Generator</h3>
+                <p class="small text-muted-fai">Text-to-image studio with styles, aspect ratios, and instant downloads.</p>
+                <a href="/ai-image-generator" class="small fw-semibold text-decoration-none">Open Image Generator &rarr;</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fai-card fai-card-hover p-4 h-100">
+                <h3 class="h5 fw-bold">AI Video &amp; Storyboard Maker</h3>
+                <p class="small text-muted-fai">Async AI video jobs plus a browser-side Storyboard Video Maker.</p>
+                <a href="/ai-video-generator" class="small fw-semibold text-decoration-none">Open Video Studio &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional 12 Tools -->
+    <h2 class="h5 fw-bold mb-3">Specialized AI Generators (@Model.AdditionalTools.Count)</h2>
+    <div class="row g-4">
+        @foreach (var tool in Model.AdditionalTools)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fai-badge-soft">@tool.Category</span>
+                            <i class="bi @tool.Icon fs-5 text-primary"></i>
+                        </div>
+                        <h3 class="h5 fw-bold">@tool.Name</h3>
+                        <p class="small text-muted-fai mb-0">@tool.ShortDescription</p>
+                    </div>
+                    <a href="@tool.Route" class="small fw-semibold text-decoration-none mt-3">Open Tool &rarr;</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,29 @@
+@model List<BlogPostEntity>
+
+<div class="container py-5">
+    <h1 class="fw-bold">FreeAIHub Blog</h1>
+    <p class="text-muted-fai small mb-4">
+        Practical tutorials on AI script writing, image prompting, video storyboarding, and creator workflows.
+    </p>
+
+    <div class="row g-4">
+        @foreach (var post in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <article class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="fai-badge-soft">@post.Category</span>
+                        <h2 class="h5 fw-bold mt-3">
+                            <a href="/blog/@post.Slug" class="text-decoration-none text-reset">@post.Title</a>
+                        </h2>
+                        <p class="small text-muted-fai">@post.Excerpt</p>
+                    </div>
+                    <div class="small text-muted-fai d-flex justify-content-between pt-3 border-top">
+                        <span>@post.ReadTime</span>
+                        <a href="/blog/@post.Slug" class="fw-semibold text-decoration-none">Read article &rarr;</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@model BlogPostEntity
+@using System.Text.Json
+@{
+    var relatedRoutes = JsonSerializer.Deserialize<List<string>>(Model.RelatedToolRoutesJson) ?? new List<string>();
+}
+
+<article class="container py-5" style="max-width: 820px;">
+    <a href="/blog" class="small fw-semibold text-decoration-none">&larr; Back to Blog</a>
+    <header class="mt-3 mb-4">
+        <span class="fai-badge-soft">@Model.Category</span>
+        <h1 class="fw-bold mt-2">@Model.Title</h1>
+        <p class="small text-muted-fai">
+            By @Model.Author &middot; @Model.PublishedAtUtc.ToString("yyyy-MM-dd") &middot; @Model.ReadTime
+        </p>
+    </header>
+
+    <div class="fai-card p-4 p-md-5">
+        <p class="lead">@Model.Excerpt</p>
+        <hr class="my-4" />
+        @Html.Raw(Model.ContentHtml)
+    </div>
+
+    @await Html.PartialAsync("_AdSlot", "blog-inline")
+
+    @if (relatedRoutes.Count > 0)
+    {
+        <div class="fai-card p-4 mt-4">
+            <h2 class="h6 fw-bold">Try Related FreeAIHub Tools</h2>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @foreach (var route in relatedRoutes)
+                {
+                    <a href="@route" class="btn btn-sm btn-outline-primary">@route.Trim('/')</a>
+                }
+            </div>
+        </div>
+    }
+</article>

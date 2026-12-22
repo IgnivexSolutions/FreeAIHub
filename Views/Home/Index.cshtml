@@ -1,0 +1,243 @@
+@model HomeViewModel
+
+<!-- Hero Section -->
+<section class="hero-section py-5">
+    <div class="container py-lg-4 text-center">
+        <span class="fai-badge-soft d-inline-flex align-items-center gap-1 mb-3">
+            <i class="bi bi-lightning-charge-fill"></i>
+            Create. Imagine. Generate. All with AI.
+        </span>
+        <h1 class="display-5 fw-bold tracking-tight mx-auto" style="max-width: 780px;">
+            Create Anything with the Power of AI
+        </h1>
+        <p class="lead text-muted-fai mx-auto mt-3" style="max-width: 680px;">
+            Write powerful scripts, generate stunning images and create amazing videos using FreeAIHub's AI-powered creative tools.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a href="/ai-script-writer" class="btn btn-fai-primary px-4 py-2.5">
+                Start Creating <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <a href="/ai-tools" class="btn btn-outline-secondary px-4 py-2.5 rounded-3 fw-semibold">
+                Explore AI Tools
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    @await Html.PartialAsync("_AdSlot", "homepage-banner")
+</div>
+
+<!-- Featured Core AI Studio -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Featured AI Studio</h2>
+            <p class="small text-muted-fai mb-0">Our flagship creative tools powered by live AI model discovery.</p>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="brand-badge mb-3"><i class="bi bi-film"></i></div>
+                    <h3 class="h5 fw-bold">AI Script Writer</h3>
+                    <p class="small text-muted-fai">
+                        Generate full scene-by-scene scripts with dialogue, camera directions, visuals, and CTAs in English, Urdu, Roman Urdu, Arabic, and Hindi.
+                    </p>
+                </div>
+                <a href="/ai-script-writer" class="fw-semibold text-decoration-none small mt-3 d-inline-flex align-items-center gap-1">
+                    Open Script Writer <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="brand-badge mb-3"><i class="bi bi-image"></i></div>
+                    <h3 class="h5 fw-bold">AI Image Generator</h3>
+                    <p class="small text-muted-fai">
+                        Create photorealistic, cinematic, anime, 3D, and product visuals with prompt enhancement and instant downloads.
+                    </p>
+                </div>
+                <a href="/ai-image-generator" class="fw-semibold text-decoration-none small mt-3 d-inline-flex align-items-center gap-1">
+                    Open Image Generator <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="brand-badge mb-3"><i class="bi bi-camera-video"></i></div>
+                    <h3 class="h5 fw-bold">AI Video &amp; Storyboard Maker</h3>
+                    <p class="small text-muted-fai">
+                        Async AI video generation when free models are available, plus a built-in browser Storyboard Video Maker fallback.
+                    </p>
+                </div>
+                <a href="/ai-video-generator" class="fw-semibold text-decoration-none small mt-3 d-inline-flex align-items-center gap-1">
+                    Open Video Studio <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular AI Tools -->
+<section class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Popular AI Tools</h2>
+            <p class="small text-muted-fai mb-0">Ready-to-use creative and productivity generators.</p>
+        </div>
+        <a href="/ai-tools" class="small fw-semibold text-decoration-none">View all tools &rarr;</a>
+    </div>
+    <div class="row g-4">
+        @foreach (var tool in Model.PopularTools)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fai-badge-soft">@tool.Category</span>
+                            <i class="bi @tool.Icon fs-5 text-primary"></i>
+                        </div>
+                        <h3 class="h5 fw-bold">@tool.Name</h3>
+                        <p class="small text-muted-fai mb-0">@tool.ShortDescription</p>
+                    </div>
+                    <a href="@tool.Route" class="small fw-semibold text-decoration-none mt-3 d-inline-flex align-items-center gap-1">
+                        Open Tool <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Categories & How It Works -->
+<section class="container py-5">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-6">
+            <div class="fai-card p-4 h-100">
+                <h2 class="h4 fw-bold mb-3">How FreeAIHub Works</h2>
+                <ol class="small text-muted-fai d-grid gap-3 ps-3 mb-0">
+                    <li><strong>Pick a Creative Tool:</strong> Choose from AI Script Writer, Image Generator, Video Studio, or 12+ specialized utilities.</li>
+                    <li><strong>Runtime Model Discovery:</strong> FreeAIHub queries Pollinations' live model catalog to select eligible free models automatically.</li>
+                    <li><strong>Edit, Preview &amp; Export:</strong> Refine your script, download generated artwork, or render a storyboard video directly in your browser.</li>
+                </ol>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="fai-card p-4 h-100">
+                <h2 class="h4 fw-bold mb-3">Why Use FreeAIHub?</h2>
+                <div class="row g-3 small text-muted-fai">
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i> Zero mandatory sign-up</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i> Honest free-tier model checks</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i> Optional BYOP API key support</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i> Multi-language script support</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i> Clean TXT &amp; PDF exports</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-success me-1"></i> Mobile-friendly Bootstrap 5 UI</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recently Added Tools -->
+@if (Model.RecentlyAddedTools.Count > 0)
+{
+    <section class="container py-4">
+        <h2 class="h3 fw-bold mb-4">Recently Added Tools</h2>
+        <div class="row g-4">
+            @foreach (var tool in Model.RecentlyAddedTools)
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <i class="bi @tool.Icon fs-4 text-primary"></i>
+                            <h3 class="h6 fw-bold mt-3">@tool.Name</h3>
+                            <p class="small text-muted-fai">@tool.ShortDescription</p>
+                        </div>
+                        <a href="@tool.Route" class="small fw-semibold text-decoration-none">Try now &rarr;</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Blog Articles -->
+@if (Model.RecentPosts.Count > 0)
+{
+    <section class="container py-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="h3 fw-bold mb-1">Latest Guides &amp; Tutorials</h2>
+                <p class="small text-muted-fai mb-0">Learn practical prompting and content production workflows.</p>
+            </div>
+            <a href="/blog" class="small fw-semibold text-decoration-none">Read blog &rarr;</a>
+        </div>
+        <div class="row g-4">
+            @foreach (var post in Model.RecentPosts)
+            {
+                <div class="col-md-4">
+                    <article class="fai-card fai-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="fai-badge-soft">@post.Category</span>
+                            <h3 class="h5 fw-bold mt-3">
+                                <a href="/blog/@post.Slug" class="text-decoration-none text-reset">@post.Title</a>
+                            </h3>
+                            <p class="small text-muted-fai">@post.Excerpt</p>
+                        </div>
+                        <div class="small text-muted-fai mt-3 d-flex justify-content-between">
+                            <span>@post.ReadTime</span>
+                            <a href="/blog/@post.Slug" class="fw-semibold text-decoration-none">Read more</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- FAQs -->
+<section class="container py-5" style="max-width: 860px;">
+    <h2 class="h3 fw-bold text-center mb-4">Frequently Asked Questions</h2>
+    <div class="accordion" id="homeFaq">
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                    Is FreeAIHub free to use?
+                </button>
+            </h3>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#homeFaq">
+                <div class="accordion-body small text-muted-fai">
+                    Yes. FreeAIHub discovers eligible free models from the Pollinations API at runtime and also provides a browser-side Storyboard Video Maker at zero cost. You can optionally connect your own Pollinations API key (BYOP) for higher quotas.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                    What happens if free AI video generation is unavailable?
+                </button>
+            </h3>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#homeFaq">
+                <div class="accordion-body small text-muted-fai">
+                    FreeAIHub checks the live model catalog before starting a video job. If no free video model is available, we tell you honestly and provide our built-in Storyboard Video Maker to render slideshow videos directly in your browser.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                    Are my prompts or API keys stored on your server?
+                </button>
+            </h3>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#homeFaq">
+                <div class="accordion-body small text-muted-fai">
+                    Optional BYOP keys are saved only in your browser's LocalStorage. We only log lightweight non-sensitive metadata (modality, model used, success/failure) to monitor service health.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

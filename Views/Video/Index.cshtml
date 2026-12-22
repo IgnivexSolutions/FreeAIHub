@@ -1,0 +1,501 @@
+@model VideoPageViewModel
+
+<div class="container py-4 py-lg-5">
+    <div class="mb-4">
+        <span class="fai-badge-soft">Video &amp; Storyboard Studio</span>
+        <h1 class="h2 fw-bold mt-2">AI Video Generator &amp; Storyboard Video Maker</h1>
+        <p class="small text-muted-fai mb-0">
+            FreeAIHub checks the live Pollinations catalog for eligible free text-to-video models. When none are available, use our transparent browser-side <strong>Storyboard Video Maker</strong> below.
+        </p>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="videoStudioTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold" id="gen-tab" data-bs-toggle="tab" data-bs-target="#gen-pane" type="button" role="tab">
+                <i class="bi bi-camera-reels me-1"></i> Generative AI Video
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="sb-tab" data-bs-toggle="tab" data-bs-target="#sb-pane" type="button" role="tab">
+                <i class="bi bi-easel2 me-1"></i> Storyboard Video Maker (Browser Fallback)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- TAB 1: Generative AI Video -->
+        <div class="tab-pane fade show active" id="gen-pane" role="tabpanel">
+            @if (!Model.HasFreeVideoModel)
+            {
+                <div class="alert alert-warning d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <strong>Free AI video generation is temporarily unavailable.</strong>
+                        Try again later or use our storyboard video maker. (You may also connect your own Pollinations API key if you have Pollen balance.)
+                    </div>
+                    <button type="button" class="btn btn-sm btn-dark text-nowrap" onclick="document.getElementById('sb-tab').click();">
+                        Open Storyboard Video Maker
+                    </button>
+                </div>
+            }
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="fai-card p-4">
+                        <form id="video-form">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label for="vid-prompt" class="form-label small fw-semibold">Video Prompt *</label>
+                                <textarea id="vid-prompt" class="form-control" rows="3" required maxlength="800" placeholder="e.g., Slow aerial drone shot over misty pine mountains at sunrise"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="vid-img-ref" class="form-label small fw-semibold">Optional Image Reference URL</label>
+                                <input id="vid-img-ref" type="url" class="form-control" placeholder="https://..." />
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <label for="vid-style" class="form-label small fw-semibold">Video Style</label>
+                                    <select id="vid-style" class="form-select">
+                                        <option>Cinematic</option>
+                                        <option>Realistic</option>
+                                        <option>Animation</option>
+                                        <option>Cartoon</option>
+                                        <option>Documentary</option>
+                                        <option>Fantasy</option>
+                                        <option>Product advertisement</option>
+                                        <option>Social media video</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="vid-aspect" class="form-label small fw-semibold">Aspect Ratio</label>
+                                    <select id="vid-aspect" class="form-select">
+                                        <option value="16:9">16:9 (Widescreen)</option>
+                                        <option value="9:16">9:16 (Vertical)</option>
+                                        <option value="1:1">1:1 (Square)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <label for="vid-duration" class="form-label small fw-semibold">Duration (seconds)</label>
+                                    <input id="vid-duration" type="number" class="form-control" min="2" max="15" value="5" />
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="vid-res" class="form-label small fw-semibold">Resolution</label>
+                                    <select id="vid-res" class="form-select">
+                                        <option>480p</option>
+                                        <option selected>720p</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="vid-model" class="form-label small fw-semibold">Video Model (Live Catalog)</label>
+                                <select id="vid-model" class="form-select">
+                                    <option value="">Auto-select eligible free model</option>
+                                    @foreach (var m in Model.AvailableModels)
+                                    {
+                                        <option value="@m.Id">@m.Name (@(m.IsFree ? "Free" : "Paid/BYOP"))</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <button id="vid-submit-btn" type="submit" class="btn btn-fai-primary w-100 py-2">
+                                <i class="bi bi-play-circle me-1"></i> Start Async Video Job
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="fai-card p-4 h-100">
+                        <h2 class="h5 fw-bold mb-3">Video Job Status &amp; Preview</h2>
+                        <div id="vid-progress-wrap" class="d-none mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span id="vid-status-label">Queued...</span>
+                                <span id="vid-progress-pct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div id="vid-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div id="vid-error" class="alert alert-warning small d-none" role="alert"></div>
+
+                        <div id="vid-preview-box" class="text-center py-5 text-muted-fai small">
+                            <i class="bi bi-film fs-1 d-block mb-2"></i>
+                            Submit a prompt to start an asynchronous video generation job.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Storyboard Video Maker Fallback -->
+        <div class="tab-pane fade" id="sb-pane" role="tabpanel">
+            <div class="alert alert-info small">
+                <strong>Transparent Label:</strong> This is a <strong>Storyboard-Based Video Maker</strong> (not generative text-to-video). It pairs scenes, images, text captions, and transitions and renders a slideshow video directly in your browser.
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="fai-card p-4">
+                        <h2 class="h5 fw-bold">1. Build Storyboard Scenes</h2>
+                        <div class="mb-3 mt-3">
+                            <label for="sb-topic" class="form-label small fw-semibold">Video Topic</label>
+                            <input id="sb-topic" type="text" class="form-control" placeholder="e.g., 4 Habits for Deep Focus" />
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="sb-count" class="form-label small fw-semibold">Scenes</label>
+                                <select id="sb-count" class="form-select">
+                                    <option value="3">3 Scenes</option>
+                                    <option value="4" selected>4 Scenes</option>
+                                    <option value="5">5 Scenes</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label for="sb-sec-per-scene" class="form-label small fw-semibold">Sec / Scene</label>
+                                <select id="sb-sec-per-scene" class="form-select">
+                                    <option value="3" selected>3 seconds</option>
+                                    <option value="4">4 seconds</option>
+                                    <option value="5">5 seconds</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sb-transition" class="form-label small fw-semibold">Transition</label>
+                            <select id="sb-transition" class="form-select">
+                                <option value="fade" selected>Smooth Fade</option>
+                                <option value="cut">Clean Cut</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sb-audio" class="form-label small fw-semibold">Optional Background Audio (local MP3/WAV you own)</label>
+                            <input id="sb-audio" type="file" accept="audio/*" class="form-control form-control-sm" />
+                        </div>
+                        <button id="sb-ai-scenes-btn" type="button" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-stars me-1"></i> Auto-Draft Scenes with AI
+                        </button>
+                        <button id="sb-render-btn" type="button" class="btn btn-fai-primary w-100">
+                            <i class="bi bi-camera-video me-1"></i> Render Storyboard Video
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="fai-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold mb-0">2. Scene Cards &amp; Video Preview</h2>
+                            <button id="sb-add-scene-btn" type="button" class="btn btn-sm btn-outline-secondary">+ Add Scene</button>
+                        </div>
+                        <div id="sb-scenes-list" class="d-grid gap-3 mb-4"></div>
+                        <canvas id="sb-canvas" width="960" height="540" class="d-none"></canvas>
+                        <div id="sb-video-result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AdSlot", "tool-below")
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    // 1. Async Generative Video Polling
+    const vForm = document.getElementById('video-form');
+    const vBtn = document.getElementById('vid-submit-btn');
+    const vProgWrap = document.getElementById('vid-progress-wrap');
+    const vStatusLabel = document.getElementById('vid-status-label');
+    const vProgPct = document.getElementById('vid-progress-pct');
+    const vProgBar = document.getElementById('vid-progress-bar');
+    const vErr = document.getElementById('vid-error');
+    const vPreview = document.getElementById('vid-preview-box');
+
+    let pollTimer = null;
+
+    async function pollJob(jobId) {
+        try {
+            const res = await fetch(`/api/video/status/${jobId}`);
+            const job = await res.json();
+            vProgPct.textContent = `${job.progressPercent || 0}%`;
+            vProgBar.style.width = `${job.progressPercent || 0}%`;
+            vStatusLabel.textContent = `Status: ${job.status} (${job.modelUsed || ''})`;
+
+            if (job.status === 'completed' && job.videoDataUrl) {
+                clearInterval(pollTimer);
+                vBtn.disabled = false;
+                vPreview.innerHTML = `
+                    <video controls class="w-100 rounded-3 mb-3" src="${job.videoDataUrl}"></video>
+                    <a href="${job.videoDataUrl}" download="freeaihub-video.mp4" class="btn btn-fai-primary btn-sm">
+                        <i class="bi bi-download me-1"></i> Download MP4
+                    </a>`;
+            } else if (job.status === 'failed' || job.status === 'unavailable' || job.status === 'not_found') {
+                clearInterval(pollTimer);
+                vBtn.disabled = false;
+                vErr.textContent = job.errorMessage || 'Free AI video generation is temporarily unavailable. Try again later or use our storyboard video maker.';
+                vErr.classList.remove('d-none');
+            }
+        } catch {
+            clearInterval(pollTimer);
+            vBtn.disabled = false;
+        }
+    }
+
+    vForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (pollTimer) clearInterval(pollTimer);
+        vErr.classList.add('d-none');
+        vProgWrap.classList.remove('d-none');
+        vProgBar.style.width = '10%';
+        vProgPct.textContent = '10%';
+        vStatusLabel.textContent = 'Submitting job...';
+        vBtn.disabled = true;
+
+        const payload = {
+            prompt: document.getElementById('vid-prompt').value.trim(),
+            imageReferenceUrl: document.getElementById('vid-img-ref').value.trim() || null,
+            style: document.getElementById('vid-style').value,
+            aspectRatio: document.getElementById('vid-aspect').value,
+            durationSeconds: parseInt(document.getElementById('vid-duration').value, 10) || 5,
+            resolution: document.getElementById('vid-res').value,
+            modelId: document.getElementById('vid-model').value || null
+        };
+
+        try {
+            const res = await fetch('/api/video/generate', {
+                method: 'POST',
+                headers: window.FreeAIHub.getHeaders(),
+                body: JSON.stringify(payload)
+            });
+            const job = await res.json();
+            if (job.status === 'unavailable' || job.status === 'failed') {
+                vBtn.disabled = false;
+                vProgWrap.classList.add('d-none');
+                vErr.textContent = job.errorMessage;
+                vErr.classList.remove('d-none');
+                return;
+            }
+            pollTimer = setInterval(() => pollJob(job.jobId), 2500);
+        } catch {
+            vBtn.disabled = false;
+            vErr.textContent = 'Failed to start video job.';
+            vErr.classList.remove('d-none');
+        }
+    });
+
+    // 2. Storyboard Video Maker (Browser-Side Canvas + MediaRecorder)
+    const scenesList = document.getElementById('sb-scenes-list');
+    const addSceneBtn = document.getElementById('sb-add-scene-btn');
+    const aiScenesBtn = document.getElementById('sb-ai-scenes-btn');
+    const renderBtn = document.getElementById('sb-render-btn');
+    const videoResult = document.getElementById('sb-video-result');
+    const canvas = document.getElementById('sb-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let scenes = [
+        { title: 'Scene 1: Hook', caption: 'Start with a clear focus goal every morning.', imageUrl: null },
+        { title: 'Scene 2: Remove Noise', caption: 'Silence non-essential notifications for 50 minutes.', imageUrl: null },
+        { title: 'Scene 3: Take a Break', caption: 'Rest for 10 minutes before your next sprint.', imageUrl: null }
+    ];
+
+    function renderSceneEditors() {
+        scenesList.innerHTML = '';
+        scenes.forEach((sc, idx) => {
+            const card = document.createElement('div');
+            card.className = 'border rounded-3 p-3 bg-body-tertiary';
+            card.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="small">${sc.title || 'Scene ' + (idx + 1)}</strong>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" data-remove="${idx}">Remove</button>
+                </div>
+                <input type="text" class="form-control form-control-sm mb-2" data-caption="${idx}" value="${sc.caption.replace(/"/g, '&quot;')}" placeholder="On-screen caption..." />
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="file" accept="image/*" class="form-control form-control-sm w-auto" data-upload="${idx}" />
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-genimg="${idx}">Generate Scene Image</button>
+                    ${sc.imageUrl ? '<span class="badge bg-success-subtle text-success">Image Ready</span>' : '<span class="badge bg-secondary-subtle text-secondary">Gradient Slide</span>'}
+                </div>`;
+            scenesList.appendChild(card);
+        });
+
+        scenesList.querySelectorAll('[data-caption]').forEach(inp => {
+            inp.addEventListener('input', (e) => { scenes[e.target.dataset.caption].caption = e.target.value; });
+        });
+        scenesList.querySelectorAll('[data-remove]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (scenes.length <= 1) return;
+                scenes.splice(Number(e.target.dataset.remove), 1);
+                renderSceneEditors();
+            });
+        });
+        scenesList.querySelectorAll('[data-upload]').forEach(inp => {
+            inp.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => { scenes[e.target.dataset.upload].imageUrl = reader.result; renderSceneEditors(); };
+                reader.readAsDataURL(file);
+            });
+        });
+        scenesList.querySelectorAll('[data-genimg]').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const idx = Number(e.target.dataset.genimg);
+                btn.disabled = true;
+                btn.textContent = 'Generating...';
+                try {
+                    const res = await fetch('/ai-image-generator/generate', {
+                        method: 'POST',
+                        headers: window.FreeAIHub.getHeaders(),
+                        body: JSON.stringify({
+                            prompt: scenes[idx].caption || document.getElementById('sb-topic').value || 'Abstract clean background',
+                            style: 'Cinematic',
+                            aspectRatio: '16:9',
+                            resolution: '768x768',
+                            count: 1,
+                            enhancePrompt: true
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success && data.images && data.images[0]) {
+                        scenes[idx].imageUrl = data.images[0];
+                        renderSceneEditors();
+                    } else {
+                        alert(data.error || 'Could not generate scene image.');
+                    }
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+    }
+
+    renderSceneEditors();
+    addSceneBtn.addEventListener('click', () => {
+        scenes.push({ title: `Scene ${scenes.length + 1}`, caption: 'New scene caption...', imageUrl: null });
+        renderSceneEditors();
+    });
+
+    aiScenesBtn.addEventListener('click', async () => {
+        const topic = document.getElementById('sb-topic').value.trim();
+        if (!topic) { alert('Please enter a video topic first.'); return; }
+        aiScenesBtn.disabled = true;
+        aiScenesBtn.textContent = 'Drafting scenes...';
+        try {
+            const res = await fetch('/api/video/storyboard-script', {
+                method: 'POST',
+                headers: window.FreeAIHub.getHeaders(),
+                body: JSON.stringify({
+                    topic,
+                    style: 'Cinematic',
+                    sceneCount: Number(document.getElementById('sb-count').value) || 4
+                })
+            });
+            const data = await res.json();
+            if (data.success && data.rawJson) {
+                const cleaned = data.rawJson.replace(/```json|```/g, '').trim();
+                const parsed = JSON.parse(cleaned);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    scenes = parsed.map((p, i) => ({
+                        title: p.title || `Scene ${i + 1}`,
+                        caption: p.caption || p.title || '',
+                        imageUrl: null
+                    }));
+                    renderSceneEditors();
+                }
+            } else {
+                alert(data.error || 'Could not draft scenes.');
+            }
+        } catch {
+            alert('Could not parse AI scene draft. You can edit scenes manually below.');
+        } finally {
+            aiScenesBtn.disabled = false;
+            aiScenesBtn.innerHTML = '<i class="bi bi-stars me-1"></i> Auto-Draft Scenes with AI';
+        }
+    });
+
+    function loadImg(src) {
+        return new Promise((resolve) => {
+            if (!src) return resolve(null);
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+        });
+    }
+
+    renderBtn.addEventListener('click', async () => {
+        if (typeof MediaRecorder === 'undefined') {
+            alert('Your browser does not support MediaRecorder canvas video export.');
+            return;
+        }
+        renderBtn.disabled = true;
+        renderBtn.textContent = 'Rendering storyboard video...';
+        videoResult.innerHTML = '<div class="small text-muted-fai">Rendering frames in browser...</div>';
+
+        const secPerScene = Number(document.getElementById('sb-sec-per-scene').value) || 3;
+        const useFade = document.getElementById('sb-transition').value === 'fade';
+        const loadedImages = await Promise.all(scenes.map(s => loadImg(s.imageUrl)));
+
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            videoResult.innerHTML = `
+                <video controls class="w-100 rounded-3 mb-2" src="${url}"></video>
+                <a href="${url}" download="freeaihub-storyboard.webm" class="btn btn-fai-primary btn-sm">
+                    <i class="bi bi-download me-1"></i> Download Storyboard Video (.webm)
+                </a>`;
+            renderBtn.disabled = false;
+            renderBtn.innerHTML = '<i class="bi bi-camera-video me-1"></i> Render Storyboard Video';
+        };
+
+        recorder.start();
+        const fps = 30;
+        const totalFramesPerScene = secPerScene * fps;
+
+        for (let s = 0; s < scenes.length; s++) {
+            const img = loadedImages[s];
+            const caption = scenes[s].caption || '';
+            for (let f = 0; f < totalFramesPerScene; f++) {
+                const alpha = useFade && f < 12 ? f / 12 : 1;
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (img) {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                } else {
+                    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                    grad.addColorStop(0, '#0f172a');
+                    grad.addColorStop(0.5, '#312e81');
+                    grad.addColorStop(1, '#4f46e5');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                // Bottom caption bar
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+                ctx.fillRect(0, canvas.height - 110, canvas.width, 110);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 26px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(caption.slice(0, 72), canvas.width / 2, canvas.height - 48);
+                ctx.restore();
+
+                await new Promise(r => setTimeout(r, 1000 / fps));
+            }
+        }
+        recorder.stop();
+    });
+})();
+</script>
+}

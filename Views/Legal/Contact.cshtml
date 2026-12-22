@@ -1,0 +1,37 @@
+@model FreeAIHub.Controllers.ContactFormModel
+
+<div class="container py-5" style="max-width: 680px;">
+    <h1 class="fw-bold">Contact Us</h1>
+    <p class="small text-muted-fai">Have a feature request, bug report, or partnership inquiry? Send us a message.</p>
+
+    <div class="fai-card p-4 mt-4">
+        @if (ViewBag.Submitted == true)
+        {
+            <div class="alert alert-success small mb-0">
+                Thank you, <strong>@Model.Name</strong>! Your message has been validated. Note that on free static/ephemeral hosting without an SMTP server configured, please also reach out via our GitHub repository issues for urgent bugs.
+            </div>
+        }
+        else
+        {
+            <form method="post" action="/contact">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label small fw-semibold">Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small fw-semibold">Email</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Message" class="form-label small fw-semibold">Message</label>
+                    <textarea asp-for="Message" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Message" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-fai-primary">Send Message</button>
+            </form>
+        }
+    </div>
+</div>

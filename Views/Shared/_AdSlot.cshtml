@@ -1,0 +1,18 @@
+@model string
+@inject Microsoft.Extensions.Options.IOptions<FreeAIHub.Configuration.AdSenseOptions> AdOpts
+@{
+    var ad = AdOpts.Value;
+}
+@if (ad.Enabled && !string.IsNullOrWhiteSpace(ad.PublisherId))
+{
+    <aside class="my-4 text-center" aria-label="Advertisement (@Model)">
+        <div class="fai-card p-3 small text-muted-fai">
+            <!-- Configure real Google AdSense unit for placement: @Model -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="@ad.PublisherId"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+        </div>
+    </aside>
+}

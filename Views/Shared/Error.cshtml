@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+<div class="container py-5 text-center">
+    <h1 class="fw-bold">Something went wrong</h1>
+    <p class="text-muted-fai">@(Model.Message ?? "An unexpected error occurred.")</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted-fai">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <a href="/" class="btn btn-fai-primary mt-3">Return Home</a>
+</div>
