@@ -14,10 +14,12 @@ builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(dpKeysPath));
 
 builder.Services.Configure<PollinationsOptions>(builder.Configuration.GetSection(PollinationsOptions.SectionName));
+builder.Services.Configure<ExternalAIOptions>(builder.Configuration.GetSection(ExternalAIOptions.SectionName));
 builder.Services.Configure<RateLimitingOptions>(builder.Configuration.GetSection(RateLimitingOptions.SectionName));
 builder.Services.Configure<AdSenseOptions>(builder.Configuration.GetSection(AdSenseOptions.SectionName));
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.SectionName));
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllersWithViews();
 builder.Services.AddMemoryCache();
 builder.Services.AddResponseCompression(options =>
@@ -40,7 +42,7 @@ builder.Services.AddScoped<IGenerationAuditRepository, EfGenerationAuditReposito
 
 builder.Services.AddScoped<PollinationsAIService>();
 builder.Services.AddScoped<IModelCatalogService>(sp => sp.GetRequiredService<PollinationsAIService>());
-builder.Services.AddScoped<IAITextService>(sp => sp.GetRequiredService<PollinationsAIService>());
+builder.Services.AddScoped<IAITextService, MultiProviderTextService>();
 builder.Services.AddScoped<IAIImageService>(sp => sp.GetRequiredService<PollinationsAIService>());
 builder.Services.AddScoped<IAIVideoService>(sp => sp.GetRequiredService<PollinationsAIService>());
 

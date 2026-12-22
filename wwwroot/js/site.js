@@ -1,6 +1,8 @@
 (function () {
   const THEME_KEY = 'freeaihub-theme';
   const BYOP_KEY = 'freeaihub-pollinations-key';
+  const BYOP_PROVIDER_KEY = 'freeaihub-ai-provider';
+  const BYOP_MODEL_KEY = 'freeaihub-ai-model';
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-bs-theme', theme);
@@ -27,17 +29,20 @@
       });
     }
 
-    // BYOP key indicator
+    // BYOP provider & key indicator
     const byopInput = document.getElementById('byop-key-input');
+    const byopProvider = document.getElementById('byop-provider-select');
+    const byopModel = document.getElementById('byop-model-input');
     const byopStatus = document.getElementById('byop-status-badge');
     const saveByopBtn = document.getElementById('byop-save-btn');
     const clearByopBtn = document.getElementById('byop-clear-btn');
 
     function refreshByopBadge() {
       const k = localStorage.getItem(BYOP_KEY);
+      const p = localStorage.getItem(BYOP_PROVIDER_KEY) || 'pollinations';
       if (byopStatus) {
         if (k) {
-          byopStatus.textContent = 'BYOP Key Connected';
+          byopStatus.textContent = `${p.toUpperCase()} Key Connected`;
           byopStatus.className = 'badge bg-success-subtle text-success';
         } else {
           byopStatus.textContent = 'Server / Free Tier';
@@ -46,18 +51,22 @@
       }
     }
 
-    if (byopInput) {
-      byopInput.value = localStorage.getItem(BYOP_KEY) || '';
-    }
+    if (byopInput) byopInput.value = localStorage.getItem(BYOP_KEY) || '';
+    if (byopProvider) byopProvider.value = localStorage.getItem(BYOP_PROVIDER_KEY) || 'pollinations';
+    if (byopModel) byopModel.value = localStorage.getItem(BYOP_MODEL_KEY) || '';
     refreshByopBadge();
 
     if (saveByopBtn && byopInput) {
       saveByopBtn.addEventListener('click', () => {
         const val = byopInput.value.trim();
-        if (val) {
-          localStorage.setItem(BYOP_KEY, val);
-        } else {
-          localStorage.removeItem(BYOP_KEY);
+        if (val) localStorage.setItem(BYOP_KEY, val);
+        else localStorage.removeItem(BYOP_KEY);
+
+        if (byopProvider) localStorage.setItem(BYOP_PROVIDER_KEY, byopProvider.value);
+        if (byopModel) {
+          const mVal = byopModel.value.trim();
+          if (mVal) localStorage.setItem(BYOP_MODEL_KEY, mVal);
+          else localStorage.removeItem(BYOP_MODEL_KEY);
         }
         refreshByopBadge();
       });
@@ -66,7 +75,11 @@
     if (clearByopBtn && byopInput) {
       clearByopBtn.addEventListener('click', () => {
         byopInput.value = '';
+        if (byopModel) byopModel.value = '';
+        if (byopProvider) byopProvider.value = 'pollinations';
         localStorage.removeItem(BYOP_KEY);
+        localStorage.removeItem(BYOP_PROVIDER_KEY);
+        localStorage.removeItem(BYOP_MODEL_KEY);
         refreshByopBadge();
       });
     }
@@ -83,8 +96,13 @@
         'RequestVerificationToken': this.getAntiForgeryToken()
       };
       const byop = localStorage.getItem(BYOP_KEY);
+      const provider = localStorage.getItem(BYOP_PROVIDER_KEY);
+      const model = localStorage.getItem(BYOP_MODEL_KEY);
+      if (provider) headers['X-AI-Provider'] = provider;
+      if (model) headers['X-AI-Model'] = model;
       if (byop) {
         headers['X-Pollinations-Key'] = byop;
+        headers['X-AI-Key'] = byop;
       }
       return headers;
     },

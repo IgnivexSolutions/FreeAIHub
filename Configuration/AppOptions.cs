@@ -14,6 +14,14 @@ public class PollinationsOptions
     public int ModelCacheMinutes { get; set; } = 15;
 }
 
+public class ExternalAIOptions
+{
+    public const string SectionName = "ExternalAI";
+    public string Provider { get; set; } = "pollinations"; // pollinations, openai, groq, openrouter, gemini
+    public string ApiKey { get; set; } = string.Empty;
+    public string DefaultModel { get; set; } = string.Empty;
+}
+
 public class RateLimitingOptions
 {
     public const string SectionName = "RateLimiting";
